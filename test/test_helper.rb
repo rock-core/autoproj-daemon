@@ -132,23 +132,20 @@ module Autoproj
                     "builddir" => File.join(ws.root_dir, name, "build"),
                     "logdir" => File.join(ws.prefix_dir, "log"),
                     "prefix" => ws.prefix_dir,
-                    "dependencies" => []
+                    "dependencies" => [],
+                    "manifest" => {
+                        "authors" => [],
+                        "maintainers" => [],
+                        "rock_maintainers" => [],
+                        "dependencies" => []
+                    }
                 }
 
                 @entries << entry
 
                 save_installation_manifest
-                Autoproj::InstallationManifest::Package.new(
-                    entry["name"],
-                    entry["type"],
-                    entry["vcs"],
-                    entry["srcdir"],
-                    entry["importdir"],
-                    entry["prefix"],
-                    entry["builddir"],
-                    entry["logdir"],
-                    entry["dependencies"]
-                )
+                installation_manifest.load
+                installation_manifest.packages.fetch(name)
             end
 
             def autoproj_daemon_add_package_repository(
