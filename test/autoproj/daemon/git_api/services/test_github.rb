@@ -57,10 +57,7 @@ module Autoproj
                     it "passes the authentication arguments to octokit" do
                         flexmock(Octokit::Client)
                             .should_receive(:new)
-                            .with(hsh({ access_token: "apikey" })).once.pass_thru
-                        flexmock(Octokit::Client)
-                            .should_receive(:new)
-                            .with(hsh({ access_token: "apikey" })).once.pass_thru
+                            .with_kw_args(hsh(access_token: "apikey")).twice.pass_thru
 
                         client = Client.new(ws)
                         client.service_for_host("github.com")
@@ -78,9 +75,11 @@ module Autoproj
                             flexmock("octomock-nocache", :on, Octokit::Client)
                         github_mock = flexmock(GitAPI::Services::GitHub).new_instances
                         github_mock.should_receive(:create_octokit_client)
-                                   .with(hsh(cache: true)).and_return { @octomock }
+                                   .with_kw_args(hsh(cache: true))
+                                   .and_return { @octomock }
                         github_mock.should_receive(:create_octokit_client)
-                                   .with(hsh(cache: false)).and_return(@octomock_nocache)
+                                   .with_kw_args(hsh(cache: false))
+                                   .and_return(@octomock_nocache)
                         @octomock
                             .should_receive(:rate_limit)
                             .and_return(Service::RateLimit.new(1, 0))
